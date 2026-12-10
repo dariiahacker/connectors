@@ -89,6 +89,9 @@ public @interface ElementTemplate {
   /** Semantic version range */
   String engineVersion() default "";
 
+  /** Controls root-level entriesVisible field in generated template when explicitly set. */
+  EntriesVisible entriesVisible() default EntriesVisible.DEFAULT;
+
   /**
    * Element template description. Will be displayed along with the connector name in Camunda
    * Modeler.
@@ -211,5 +214,11 @@ public @interface ElementTemplate {
      * suffixed with the element type short name, e.g. "my-connector:ServiceTask".
      */
     String templateIdOverride() default "";
+  }
+
+  enum EntriesVisible {
+    DEFAULT,
+    TRUE,
+    FALSE
   }
 }

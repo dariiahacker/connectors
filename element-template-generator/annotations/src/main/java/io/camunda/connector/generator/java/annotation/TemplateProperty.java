@@ -46,7 +46,7 @@ public @interface TemplateProperty {
   String label() default "";
 
   /** Custom binding name of the property */
-  PropertyBinding binding() default @PropertyBinding(name = "");
+  PropertyBinding binding() default @PropertyBinding;
 
   /** Description of the property */
   String description() default "";
@@ -164,8 +164,21 @@ public @interface TemplateProperty {
     Number
   }
 
+  enum BindingType {
+    DEFAULT,
+    ZEEBE_TASK_HEADER,
+    ZEEBE_USER_TASK,
+    ZEEBE_TASK_LISTENER
+  }
+
   @interface PropertyBinding {
-    String name();
+    BindingType type() default BindingType.DEFAULT;
+
+    String name() default "";
+
+    String key() default "";
+
+    String eventType() default "";
   }
 
   enum EqualsBoolean {

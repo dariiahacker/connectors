@@ -41,6 +41,7 @@ public class ElementTemplateBuilderTest {
         .type("io.camunda:template:1")
         .name("Template: Some Function")
         .version(3)
+        .entriesVisible(false)
         .category(ElementTemplateCategory.CONNECTORS)
         .documentationRef("https://docs.camunda.io/docs/components/connectors/template/")
         .description("Some description")
@@ -109,6 +110,7 @@ public class ElementTemplateBuilderTest {
         template.id(),
         template.name(),
         template.version(),
+        template.entriesVisible(),
         template.category(),
         template.documentationRef(),
         template.engines(),

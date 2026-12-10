@@ -636,6 +636,64 @@ the `Message type` column shows the enum's own message classification; the gener
 | `MESSAGE_END_EVENT`        | `bpmn:EndEvent`                 | Yes          |
 | `BOUNDARY_EVENT`           | `bpmn:BoundaryEvent`            | Yes          |
 
+## User task templates
+
+A standalone descriptor is a class annotated with `@ElementTemplate`. The two
+descriptors below share their input mappings. The managed descriptor adds its
+execution marker and a listener job type through a second input class.
+
+```java
+import io.camunda.connector.generator.java.annotation.BpmnType;
+import io.camunda.connector.generator.java.annotation.ElementTemplate;
+import io.camunda.connector.generator.java.annotation.TemplateProperty;
+
+@ElementTemplate(
+    id = "example.legacy-user-task",
+    name = "Legacy User Task",
+    version = 1756883137696L,
+    entriesVisible = ElementTemplate.EntriesVisible.FALSE,
+    inputDataClass = TaskInputs.class,
+    elementTypes = @ElementTemplate.ConnectorElementType(
+        appliesTo = BpmnType.TASK, elementType = BpmnType.USER_TASK))
+class LegacyUserTask {}
+
+@ElementTemplate(
+    id = "example.managed-user-task",
+    name = "Managed User Task",
+    version = 1782901864691L,
+    entriesVisible = ElementTemplate.EntriesVisible.FALSE,
+    inputDataClass = {TaskInputs.class, ManagedExecution.class},
+    elementTypes = @ElementTemplate.ConnectorElementType(
+        appliesTo = BpmnType.TASK, elementType = BpmnType.USER_TASK))
+class ManagedUserTask {}
+
+record TaskInputs(String taskName) {}
+
+record ManagedExecution(
+    @TemplateProperty(
+        type = TemplateProperty.PropertyType.Hidden,
+        binding = @TemplateProperty.PropertyBinding(
+            type = TemplateProperty.BindingType.ZEEBE_USER_TASK))
+    String execution,
+    @TemplateProperty(
+        type = TemplateProperty.PropertyType.Hidden,
+        defaultValue = "example-create-task",
+        binding = @TemplateProperty.PropertyBinding(
+            type = TemplateProperty.BindingType.ZEEBE_TASK_LISTENER,
+            eventType = "creating"))
+    String creatingListener) {}
+```
+
+Generate each descriptor with `new ClassBasedTemplateGenerator().generate(Descriptor.class)`.
+Legacy User Tasks have no execution marker. Camunda-managed User Tasks use an
+explicit Hidden `ZEEBE_USER_TASK` marker. Add a Hidden property for each listener
+your workers handle. The supported events are `creating`, `assigning`, `updating`,
+`completing`, and `canceling`. Set the property default to the worker's job type.
+
+Fields default to `zeebe:input`. Use a property with a `ZEEBE_TASK_HEADER`
+binding to declare each task header. Set `key` to the header name. To generate
+with the Maven plugin, set `connectorClass` to the descriptor class.
+
 ## DataExample
 
 `@DataExample` annotates a **static, public, parameterless** method of the Connector's output data class (`@ElementTemplate#outputDataClass`). The generator invokes it without arguments and without changing accessibility, so a discovered method that is non-public or takes parameters fails generation. Non-static methods are silently ignored and produce no tooltip.

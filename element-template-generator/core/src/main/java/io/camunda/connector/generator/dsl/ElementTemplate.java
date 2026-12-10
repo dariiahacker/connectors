@@ -32,10 +32,11 @@ import java.util.Set;
   "$schema",
   "name",
   "id",
+  "version",
+  "entriesVisible",
   "description",
   "keywords",
   "documentationRef",
-  "version",
   "category",
   "appliesTo",
   "elementType",
@@ -51,6 +52,7 @@ public record ElementTemplate(
     String id,
     String name,
     long version,
+    Boolean entriesVisible,
     ElementTemplateCategory category,
     String documentationRef,
     Engines engines,
@@ -68,6 +70,44 @@ public record ElementTemplate(
   static final String SCHEMA_FIELD_NAME = "$schema";
   static final String SCHEMA_URL =
       "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json";
+
+  /** Compatibility constructor for templates that do not specify entriesVisible. */
+  public ElementTemplate(
+      String id,
+      String name,
+      long version,
+      ElementTemplateCategory category,
+      String documentationRef,
+      Engines engines,
+      String description,
+      String[] keywords,
+      Set<String> appliesTo,
+      ElementTypeWrapper elementType,
+      List<PropertyGroup> groups,
+      List<Property> properties,
+      ElementTemplateIcon icon,
+      List<Step> steps,
+      List<Preset> presets,
+      List<ConfigurationTemplate> configurationTemplates) {
+    this(
+        id,
+        name,
+        version,
+        null,
+        category,
+        documentationRef,
+        engines,
+        description,
+        keywords,
+        appliesTo,
+        elementType,
+        groups,
+        properties,
+        icon,
+        steps,
+        presets,
+        configurationTemplates);
+  }
 
   public ElementTemplate {
     List<String> errors = new ArrayList<>();
@@ -99,6 +139,28 @@ public record ElementTemplate(
     if (properties == null) {
       errors.add("properties is required");
     } else {
+      boolean userTask =
+          elementType != null && BpmnType.USER_TASK.getName().equals(elementType.value);
+      var markerCount =
+          properties.stream()
+              .filter(p -> p.binding instanceof PropertyBinding.ZeebeUserTask)
+              .count();
+      var hasListeners =
+          properties.stream().anyMatch(p -> p.binding instanceof PropertyBinding.ZeebeTaskListener);
+      if (!userTask && (markerCount > 0 || hasListeners)) {
+        errors.add("UserTask markers and task listeners require bpmn:UserTask");
+      }
+      if (userTask
+          && properties.stream()
+              .anyMatch(p -> p.binding instanceof PropertyBinding.ZeebeTaskDefinition)) {
+        errors.add("UserTask templates cannot use zeebe:taskDefinition bindings");
+      }
+      if (markerCount > 1) {
+        errors.add("Only one zeebe:userTask marker is allowed");
+      }
+      if (hasListeners && markerCount == 0) {
+        errors.add("Task listeners require an explicit zeebe:userTask marker");
+      }
       Set<String> propIdOccurrences = new HashSet<>();
       for (var property : properties) {
         if (property.id == null) {
@@ -120,6 +182,11 @@ public record ElementTemplate(
     if (configurationTemplates == null) {
       configurationTemplates = List.of();
     }
+  }
+
+  @JsonIgnore
+  public boolean isUserTask() {
+    return elementType != null && BpmnType.USER_TASK.getName().equals(elementType.value);
   }
 
   public static ElementTemplateBuilder builderForOutbound() {

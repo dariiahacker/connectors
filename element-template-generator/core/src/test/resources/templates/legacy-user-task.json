@@ -1,0 +1,331 @@
+{
+  "$schema" : "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+  "name" : "Legacy User Task",
+  "id" : "example.user-task",
+  "version" : 1756883137696,
+  "entriesVisible" : false,
+  "category" : {
+    "id" : "connectors",
+    "name" : "Connectors"
+  },
+  "appliesTo" : [ "bpmn:Task" ],
+  "elementType" : {
+    "value" : "bpmn:UserTask"
+  },
+  "groups" : [ {
+    "id" : "tasktype",
+    "label" : "Task Type Definition"
+  }, {
+    "id" : "task",
+    "label" : "Task Definition"
+  }, {
+    "id" : "connector",
+    "label" : "Connector"
+  }, {
+    "id" : "output",
+    "label" : "Output"
+  } ],
+  "properties" : [ {
+    "id" : "TaskTypeMode",
+    "label" : "Mode",
+    "description" : "Choose how you want to specify your TaskType.",
+    "optional" : false,
+    "value" : "integrated",
+    "group" : "tasktype",
+    "binding" : {
+      "name" : "TaskTypeMode",
+      "type" : "zeebe:input"
+    },
+    "type" : "Dropdown",
+    "choices" : [ {
+      "name" : "Integrated",
+      "value" : "integrated"
+    }, {
+      "name" : "Id",
+      "value" : "id"
+    } ]
+  }, {
+    "id" : "TaskTypeId",
+    "label" : "Id",
+    "description" : "UUID of a TaskType. Must be available.",
+    "optional" : false,
+    "constraints" : {
+      "notEmpty" : true,
+      "pattern" : {
+        "value" : "^([0-9a-fA-F]{8}\\-[0-9a-fA-F]{4}\\-[0-9a-fA-F]{4}\\-[0-9a-fA-F]{4}\\-[0-9a-fA-F]{12})",
+        "message" : "Must be a UUID"
+      }
+    },
+    "feel" : "optional",
+    "group" : "tasktype",
+    "binding" : {
+      "name" : "TaskTypeId",
+      "type" : "zeebe:input"
+    },
+    "condition" : {
+      "property" : "TaskTypeMode",
+      "equals" : "id",
+      "type" : "simple"
+    },
+    "type" : "String"
+  }, {
+    "id" : "TaskTypeName",
+    "label" : "Name",
+    "description" : "Name for all Tasks of this TaskType",
+    "optional" : false,
+    "constraints" : {
+      "notEmpty" : true
+    },
+    "feel" : "optional",
+    "group" : "tasktype",
+    "binding" : {
+      "name" : "TaskTypeName",
+      "type" : "zeebe:input"
+    },
+    "condition" : {
+      "property" : "TaskTypeMode",
+      "equals" : "integrated",
+      "type" : "simple"
+    },
+    "type" : "String"
+  }, {
+    "id" : "TaskTypeDescription",
+    "label" : "Description",
+    "description" : "Description for all Tasks of this TaskType",
+    "optional" : false,
+    "constraints" : {
+      "notEmpty" : true
+    },
+    "feel" : "optional",
+    "group" : "tasktype",
+    "binding" : {
+      "name" : "TaskTypeDescription",
+      "type" : "zeebe:input"
+    },
+    "condition" : {
+      "property" : "TaskTypeMode",
+      "equals" : "integrated",
+      "type" : "simple"
+    },
+    "type" : "String"
+  }, {
+    "id" : "TaskTypeSchema",
+    "label" : "Schema",
+    "description" : "JSON Schema for the Data of all Tasks of this TaskType. To be entered by the user to complete a Task.",
+    "optional" : false,
+    "value" : "={\n\t\"$schema\": \"http://json-schema.org/draft-07/schema#\",\n    \"type\": \"object\",\n    \"properties\": {\n        \"aTextValue\": {\n            \"type\": \"string\"\n        }\n    },\n    \"required\": [\"aTextValue\"]\n}",
+    "constraints" : {
+      "notEmpty" : true
+    },
+    "feel" : "required",
+    "group" : "tasktype",
+    "binding" : {
+      "name" : "TaskTypeSchema",
+      "type" : "zeebe:input"
+    },
+    "condition" : {
+      "property" : "TaskTypeMode",
+      "equals" : "integrated",
+      "type" : "simple"
+    },
+    "type" : "Text"
+  }, {
+    "id" : "TaskTypeUiSchema",
+    "label" : "UI Schema",
+    "description" : "JSON UI Schema for Metadata of all Tasks of this TaskType",
+    "optional" : true,
+    "feel" : "optional",
+    "group" : "tasktype",
+    "binding" : {
+      "name" : "TaskTypeUiSchema",
+      "type" : "zeebe:input"
+    },
+    "condition" : {
+      "property" : "TaskTypeMode",
+      "equals" : "integrated",
+      "type" : "simple"
+    },
+    "type" : "Text"
+  }, {
+    "id" : "TaskTypeMetadataSchema",
+    "label" : "Metadata Schema",
+    "description" : "JSON Schema for Metadata (ExtendedData) of all Tasks of this TaskType. Should be used to filter/group/search Tasks in the UI.",
+    "optional" : false,
+    "value" : "={\n\t\"$schema\": \"http://json-schema.org/draft-07/schema#\",\n    \"type\": \"object\",\n    \"properties\": {}\n}",
+    "constraints" : {
+      "notEmpty" : true
+    },
+    "feel" : "required",
+    "group" : "tasktype",
+    "binding" : {
+      "name" : "TaskTypeMetadataSchema",
+      "type" : "zeebe:input"
+    },
+    "condition" : {
+      "property" : "TaskTypeMode",
+      "equals" : "integrated",
+      "type" : "simple"
+    },
+    "type" : "Text"
+  }, {
+    "id" : "TaskTypeMetadataUiSchema",
+    "label" : "Metadata UI Schema ",
+    "description" : "JSON UI Schema for Metadata (ExtendedData) of all Tasks of this TaskType",
+    "optional" : true,
+    "feel" : "optional",
+    "group" : "tasktype",
+    "binding" : {
+      "name" : "TaskTypeMetadataUiSchema",
+      "type" : "zeebe:input"
+    },
+    "condition" : {
+      "property" : "TaskTypeMode",
+      "equals" : "integrated",
+      "type" : "simple"
+    },
+    "type" : "Text"
+  }, {
+    "id" : "TaskTypePermissionSchema",
+    "label" : "Permission Schema",
+    "description" : "JSON Schema for Permissions (Eligibility) of all Tasks of this TaskType",
+    "optional" : true,
+    "feel" : "optional",
+    "group" : "tasktype",
+    "binding" : {
+      "name" : "TaskTypePermissionSchema",
+      "type" : "zeebe:input"
+    },
+    "condition" : {
+      "property" : "TaskTypeMode",
+      "equals" : "integrated",
+      "type" : "simple"
+    },
+    "type" : "Text"
+  }, {
+    "id" : "TaskName",
+    "label" : "Name",
+    "description" : "Each task name should be unique to enable the user to difference between Task instances. This is no technical requirement, though.",
+    "optional" : false,
+    "constraints" : {
+      "notEmpty" : true
+    },
+    "feel" : "optional",
+    "group" : "task",
+    "binding" : {
+      "name" : "TaskName",
+      "type" : "zeebe:input"
+    },
+    "type" : "String"
+  }, {
+    "id" : "TaskDescription",
+    "label" : "Description",
+    "description" : "Description of the specific Task instance",
+    "optional" : false,
+    "constraints" : {
+      "notEmpty" : true
+    },
+    "feel" : "optional",
+    "group" : "task",
+    "binding" : {
+      "name" : "TaskDescription",
+      "type" : "zeebe:input"
+    },
+    "type" : "String"
+  }, {
+    "id" : "TaskMetadata",
+    "label" : "Metadata",
+    "description" : "Metadata of the specific Task instance. Must match JSON Metadata Schema of the TaskType",
+    "optional" : false,
+    "value" : "={\"site_id\": site_id}",
+    "feel" : "required",
+    "group" : "task",
+    "binding" : {
+      "name" : "TaskMetadata",
+      "type" : "zeebe:input"
+    },
+    "type" : "Text"
+  }, {
+    "id" : "TaskData",
+    "label" : "Data",
+    "description" : "Data for completion of the specific Task instance. May be used for predefined/default values. Must match JSON Schema of the TaskType.",
+    "optional" : false,
+    "value" : "={\"aTextValue\": \"Here can be Data you need for a Process\"}",
+    "feel" : "required",
+    "group" : "task",
+    "binding" : {
+      "name" : "TaskData",
+      "type" : "zeebe:input"
+    },
+    "type" : "Text"
+  }, {
+    "id" : "TaskPermission",
+    "label" : "Permission",
+    "description" : "This needs to be a a list of group names matching a specific schema (see docs)",
+    "optional" : false,
+    "value" : "={\n\t\"groups\": [\"DEMO\"]\n}",
+    "feel" : "required",
+    "group" : "task",
+    "binding" : {
+      "name" : "TaskPermission",
+      "type" : "zeebe:input"
+    },
+    "type" : "Text"
+  }, {
+    "id" : "TaskPriority",
+    "label" : "Task Priority default value",
+    "description" : "The priority of the specific task instance. This is just a numeric value used for sorting in the UI, currently.",
+    "optional" : false,
+    "value" : "=0",
+    "feel" : "optional",
+    "group" : "task",
+    "binding" : {
+      "name" : "TaskPriority",
+      "type" : "zeebe:input"
+    },
+    "type" : "String"
+  }, {
+    "id" : "version",
+    "label" : "Version",
+    "optional" : false,
+    "value" : "1",
+    "group" : "connector",
+    "binding" : {
+      "key" : "elementTemplateVersion",
+      "type" : "zeebe:taskHeader"
+    },
+    "type" : "Hidden"
+  }, {
+    "id" : "id",
+    "label" : "Id",
+    "optional" : false,
+    "value" : "io.camunda.example.user-task",
+    "group" : "connector",
+    "binding" : {
+      "key" : "elementTemplateId",
+      "type" : "zeebe:taskHeader"
+    },
+    "type" : "Hidden"
+  }, {
+    "id" : "resultVariable",
+    "label" : "Result variable",
+    "optional" : false,
+    "feel" : "optional",
+    "group" : "output",
+    "binding" : {
+      "key" : "resultVariable",
+      "type" : "zeebe:taskHeader"
+    },
+    "type" : "String"
+  }, {
+    "id" : "resultExpression",
+    "label" : "Result expression",
+    "optional" : false,
+    "feel" : "required",
+    "group" : "output",
+    "binding" : {
+      "key" : "resultExpression",
+      "type" : "zeebe:taskHeader"
+    },
+    "type" : "Text"
+  } ]
+}
