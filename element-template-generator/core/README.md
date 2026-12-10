@@ -1,7 +1,7 @@
 # Element Template Generator
 
 This is a tool to generate [element templates](https://docs.camunda.io/docs/components/connectors/custom-built-connectors/connector-templates/)
-based on the Connector Java code.
+from Java Connector classes and standalone User Task descriptors.
 
 > **Annotations:** the annotations that configure the generator (`@ElementTemplate`, `@TemplateProperty`,
 > `@TemplateDocumentProperty`, ...) are defined in the
@@ -10,24 +10,30 @@ based on the Connector Java code.
 
 ## Prerequisites
 
-To make use of the Template Generator, your Connector must:
-- Define data models for Connector inputs by means of a Java class that is used to deserialize the input JSON;
-- Generally rely on the `bindVariables` method of the `OutboundConnectorContext` (and not the low-level `getVariables` method);
-- Be annotated with the `@ElementTemplate` annotation (see the [annotations README](../annotations/README.md#elementtemplate)).
+Annotate the class passed to the generator with `@ElementTemplate`.
+
+- For Connectors, use an implementation class annotated with `@OutboundConnector`
+  or `@InboundConnector`. For class-based inputs, supply the data models used to
+  deserialize the input JSON. Outbound functions typically call `bindVariables`.
+- For a [standalone User Task](../annotations/README.md#user-task-templates), use
+  a plain descriptor class targeting `BpmnType.USER_TASK`. Declare input models
+  in `inputDataClass`. The descriptor needs no Connector SDK interface.
 
 ## Usage
 
 For most use cases, we recommend using the [Maven plugin](../maven-plugin) to invoke the Template Generator.
 
-The Generator can be invoked directly from Java code as well. To do so, create an instance of the
-`ClassBasedElementTemplateGenerator` class and invoke its `generate` method.
+The Java API returns one template per configured element type. For example,
+given the [User Task descriptors](../annotations/README.md#user-task-templates):
 
 ```java
-OutboundElementTemplateGenerator generator = new OutboundElementTemplateGenerator();
-OutboundElementTemplate template = generator.generate(MyConnectorFunction.class);
+var generator = new io.camunda.connector.generator.java.ClassBasedTemplateGenerator();
+var jobWorkerTemplates = generator.generate(JobWorkerTask.class);
+var managedTemplates = generator.generate(ManagedTask.class);
 ```
 
-The resulting object can be serialized using Jackson (pre-configured) or any other JSON library.
+For a Connector, pass its implementation class to the same `generate` method.
+Use Jackson with `ElementTemplateModule` to serialize the result.
 
 ## Default type mapping
 
@@ -37,9 +43,9 @@ customization via `@TemplateProperty`.
 
 ## Additional default properties
 
-The Template Generator adds additional default properties to the generated Element Template. These
-properties are not part of the Connector input data model, but are required by the Connector Runtime
-to execute the Connector. The following properties are added by default.
+Standalone User Tasks contain only the properties declared by the template author.
+The generator skips Connector metadata, result mappings, error handling, retries
+and activation properties for these tasks. The defaults below apply to Connectors.
 
 ### Outbound connectors
 - `errorExpression` - Expression that is evaluated to determine if the Connector invocation failed.
@@ -59,8 +65,11 @@ like message start events or message catch events.
 
 ## Property binding
 
-Every generated property is bound to a Zeebe input (`zeebe:input` mapping). The binding name is derived from the
-field name. Other bindings, like task headers, are currently not supported by the `@TemplateProperty` annotation.
+User Tasks and outbound Connectors default to `zeebe:input`. Inbound Connectors
+default to `zeebe:property`. Use `@TemplateProperty.binding` to customize the name
+or declare a `zeebe:taskHeader`. For a Camunda-managed User Task, explicitly
+declare a hidden `zeebe:userTask` marker and any `zeebe:taskListener` bindings.
+See the [binding reference](../annotations/README.md#property-bindings).
 
 ## Element Template DSL
 

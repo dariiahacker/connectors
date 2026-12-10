@@ -1,0 +1,153 @@
+{
+  "$schema" : "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+  "name" : "Example task",
+  "id" : "example.task",
+  "version" : 2,
+  "entriesVisible" : false,
+  "category" : {
+    "id" : "connectors",
+    "name" : "Connectors"
+  },
+  "appliesTo" : [ "bpmn:Task" ],
+  "elementType" : {
+    "value" : "bpmn:UserTask"
+  },
+  "groups" : [ {
+    "id" : "details",
+    "label" : "Details"
+  }, {
+    "id" : "options",
+    "label" : "Options"
+  } ],
+  "properties" : [ {
+    "id" : "execution",
+    "label" : "Execution",
+    "optional" : false,
+    "binding" : {
+      "type" : "zeebe:userTask"
+    },
+    "type" : "Hidden"
+  }, {
+    "id" : "creating",
+    "label" : "Creating",
+    "optional" : false,
+    "value" : "on-creating",
+    "binding" : {
+      "eventType" : "creating",
+      "type" : "zeebe:taskListener"
+    },
+    "type" : "Hidden"
+  }, {
+    "id" : "assigning",
+    "label" : "Assigning",
+    "optional" : false,
+    "value" : "on-assigning",
+    "binding" : {
+      "eventType" : "assigning",
+      "type" : "zeebe:taskListener"
+    },
+    "type" : "Hidden"
+  }, {
+    "id" : "updating",
+    "label" : "Updating",
+    "optional" : false,
+    "value" : "on-updating",
+    "binding" : {
+      "eventType" : "updating",
+      "type" : "zeebe:taskListener"
+    },
+    "type" : "Hidden"
+  }, {
+    "id" : "completing",
+    "label" : "Completing",
+    "optional" : false,
+    "value" : "on-completing",
+    "binding" : {
+      "eventType" : "completing",
+      "type" : "zeebe:taskListener"
+    },
+    "type" : "Hidden"
+  }, {
+    "id" : "canceling",
+    "label" : "Canceling",
+    "optional" : false,
+    "value" : "on-canceling",
+    "binding" : {
+      "eventType" : "canceling",
+      "type" : "zeebe:taskListener"
+    },
+    "type" : "Hidden"
+  }, {
+    "id" : "format",
+    "label" : "Format",
+    "optional" : false,
+    "value" : "short",
+    "group" : "details",
+    "binding" : {
+      "name" : "format",
+      "type" : "zeebe:input"
+    },
+    "type" : "Dropdown",
+    "choices" : [ {
+      "name" : "Short",
+      "value" : "short"
+    }, {
+      "name" : "Detailed",
+      "value" : "detailed"
+    } ]
+  }, {
+    "id" : "notes",
+    "label" : "Notes",
+    "optional" : false,
+    "value" : "=description",
+    "constraints" : {
+      "notEmpty" : true
+    },
+    "feel" : "required",
+    "group" : "details",
+    "binding" : {
+      "name" : "text",
+      "type" : "zeebe:input"
+    },
+    "condition" : {
+      "property" : "format",
+      "equals" : "detailed",
+      "type" : "simple"
+    },
+    "type" : "Text"
+  }, {
+    "id" : "count",
+    "label" : "Count",
+    "optional" : false,
+    "value" : 3,
+    "feel" : "static",
+    "group" : "details",
+    "binding" : {
+      "name" : "count",
+      "type" : "zeebe:input"
+    },
+    "type" : "Number"
+  }, {
+    "id" : "tag",
+    "label" : "Tag",
+    "optional" : true,
+    "feel" : "optional",
+    "group" : "options",
+    "binding" : {
+      "key" : "tag",
+      "type" : "zeebe:taskHeader"
+    },
+    "type" : "String"
+  }, {
+    "id" : "mode",
+    "label" : "Mode",
+    "optional" : false,
+    "value" : "managed",
+    "group" : "options",
+    "binding" : {
+      "key" : "task-mode",
+      "type" : "zeebe:taskHeader"
+    },
+    "type" : "Hidden"
+  } ]
+}
